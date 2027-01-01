@@ -1,0 +1,58 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-pruebas
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: paquete
+          path: sharepoint/solution/spfx-learn.sppkg
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: pruebas
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: actions/download-artifact@v8
+        with:
+          name: paquete
+      - run: npm install -g @pnp/cli-microsoft365@12.1.0
+      - name: Entrar en el tenant
+        env:
+          CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          SPO_URL: ${{ secrets.SPO_URL }}
+        run: |
+          m365 login --authType federatedIdentity --appId "$CLIENT_ID" --tenant "$TENANT_ID"
+          m365 spo set --url "$SPO_URL"
+      - name: Subir y publicar el paquete
+        run: |
+          m365 spo app add --filePath spfx-learn.sppkg --overwrite
+          m365 spo app deploy --name spfx-learn.sppkg --skipFeatureDeployment
