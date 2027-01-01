@@ -18,7 +18,7 @@ export default class First extends React.Component<IFirstProps> {
       <section className={`${styles.first}`}>
         <div className={styles.welcome}>
           <img alt="" src={isDarkTheme ? welcomeDark : welcomeLight} className={styles.welcomeImage} />
-          <h2>Hola, {escape(userDisplayName)}!</h2>
+          <h2>Hola, {escape(userDisplayNam)}!</h2>
           <div>{environmentMessage}</div>
           <div>Web part property value: <strong>{escape(description)}</strong></div>
         </div>
