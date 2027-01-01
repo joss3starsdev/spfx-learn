@@ -3,7 +3,7 @@
   "solution": {
     "name": "spfx-learn-client-side-solution",
     "id": "793b708f-3560-4f29-a888-4e05fa349b40",
-    "version": "1.0.0.0",
+    "version": "1.0.1.0",
     "includeClientSideAssets": true,
     "skipFeatureDeployment": true,
     "developer": {
